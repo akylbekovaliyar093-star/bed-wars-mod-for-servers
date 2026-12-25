@@ -1,0 +1,10 @@
+modLoader="javafml"
+loaderVersion="[61,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="bedwars"
+version="${version}"
+displayName="BedWars"
+authors="akylbekovaliyar"
+description='''BedWars minigame mod for Minecraft Forge 1.21.11.'''
