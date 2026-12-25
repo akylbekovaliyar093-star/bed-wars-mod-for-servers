@@ -1,5 +1,6 @@
 package com.akylbekovaliyar.bedwars.game;
 
+import com.akylbekovaliyar.bedwars.BedWarsMod;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -7,17 +8,21 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+@Mod.EventBusSubscriber(modid = BedWarsMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class BedWarsCommands {
     private static final Map<UUID, BedWarsMode> SELECTED_MODES = new ConcurrentHashMap<>();
 
     private BedWarsCommands() {
     }
 
+    @SubscribeEvent
     public static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("bw")
                 .requires(source -> source.getEntity() instanceof ServerPlayer)
