@@ -1,0 +1,66 @@
+plugins {
+    id 'net.minecraftforge.gradle' version '[7.0,8)'
+}
+
+group = 'com.akylbekovaliyar'
+version = '0.1.0'
+base {
+    archivesName = 'bedwars'
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+minecraft {
+    mappings channel: 'official', version: '1.21.11'
+    copyIdeResources = true
+
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.console.level', 'info'
+            mods {
+                bedwars {
+                    source sourceSets.main
+                }
+            }
+        }
+        client {}
+        server {
+            args '--nogui'
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.21.11-61.2.4'
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching(['META-INF/mods.toml']) {
+        expand 'version': project.version
+    }
+}
+
+jar {
+    manifest {
+        attributes([
+            'Specification-Title': 'bedwars',
+            'Specification-Vendor': 'akylbekovaliyar',
+            'Specification-Version': '1',
+            'Implementation-Title': project.name,
+            'Implementation-Version': project.jar.archiveVersion,
+            'Implementation-Vendor': 'akylbekovaliyar'
+        ])
+    }
+}
+
+tasks.named('jar').configure {
+    finalizedBy 'reobfJar'
+}
