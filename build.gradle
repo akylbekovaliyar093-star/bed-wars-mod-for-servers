@@ -1,68 +1,60 @@
 plugins {
     id 'java'
-    id 'base'
-    id 'net.minecraftforge.gradle' version '[7.0,8)'
+    id 'net.minecraftforge.gradle' version '[7.0.29,8.0)'
 }
 
 group = 'com.akylbekovaliyar'
 version = '0.1.0'
-base {
-    archivesName = 'bedwars'
-}
+base.archivesName = 'bedwars'
 
-java {
-    toolchain.languageVersion = JavaLanguageVersion.of(21)
-}
+// Minecraft 1.21.11 requires Java 21.
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 minecraft {
     mappings channel: 'official', version: '1.21.11'
-    copyIdeResources = true
 
     runs {
         configureEach {
-            workingDirectory project.file('run')
-            property 'forge.logging.console.level', 'info'
-            mods {
-                bedwars {
-                    source sourceSets.main
-                }
-            }
+            workingDirectory = layout.projectDirectory.dir('run')
+            systemProperty 'forge.logging.console.level', 'info'
         }
-        client {}
-        server {
+
+        register('client')
+
+        register('server') {
             args '--nogui'
         }
     }
 }
 
 repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
     mavenCentral()
 }
 
 dependencies {
-    minecraft 'net.minecraftforge:forge:1.21.11-61.2.4'
+    implementation minecraft.dependency('net.minecraftforge:forge:1.21.11-61.2.4')
 }
 
-processResources {
+tasks.named('processResources', ProcessResources) {
     inputs.property 'version', project.version
+
     filesMatching(['META-INF/mods.toml']) {
         expand 'version': project.version
     }
 }
 
-jar {
+tasks.named('jar', Jar) {
     manifest {
         attributes([
-            'Specification-Title': 'bedwars',
-            'Specification-Vendor': 'akylbekovaliyar',
-            'Specification-Version': '1',
-            'Implementation-Title': project.name,
+            'Specification-Title'   : 'bedwars',
+            'Specification-Vendor'  : 'akylbekovaliyar',
+            'Specification-Version' : '1',
+            'Implementation-Title'  : project.name,
             'Implementation-Version': project.jar.archiveVersion,
-            'Implementation-Vendor': 'akylbekovaliyar'
+            'Implementation-Vendor' : 'akylbekovaliyar'
         ])
     }
-}
-
-tasks.named('jar').configure {
-    finalizedBy 'reobfJar'
 }
